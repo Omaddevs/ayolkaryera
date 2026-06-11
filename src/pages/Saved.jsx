@@ -1,12 +1,15 @@
 import { useNavigate } from 'react-router-dom';
 import { Bookmark, Search, Briefcase, MapPin, Trash2 } from 'lucide-react';
-import { jobs as allJobs } from '../data/mockData';
 import { useApp } from '../context/AppContext';
+import { useApi, api } from '../hooks/useApi';
+import { transformJob } from '../utils/transform';
 import s from './Saved.module.css';
 
 export default function Saved() {
   const { state, dispatch } = useApp();
   const navigate = useNavigate();
+  const { data: resp } = useApi(() => api.get('/api/jobs/?page_size=200'));
+  const allJobs = (resp?.results ?? []).map(transformJob);
   const savedJobs = allJobs.filter(j => state.savedJobIds.has(j.id));
 
   if (savedJobs.length === 0) {
@@ -38,8 +41,12 @@ export default function Saved() {
         {savedJobs.map(job => (
           <div key={job.id} className={s.card} onClick={() => navigate('/jobs')}>
             <div className={s.cardTop}>
-              <div className={s.logo} style={{ background: job.color }}>
-                <span style={{ color: job.logoText, fontSize: job.logo.length > 3 ? 9 : 11, fontWeight: 800 }}>{job.logo}</span>
+              <div className={s.logo} style={{ background: job.logoImage ? '#f8fafc' : job.color }}>
+                {job.logoImage ? (
+                  <img src={job.logoImage} alt={job.company} style={{ width: '100%', height: '100%', objectFit: 'contain', padding: 4 }} />
+                ) : (
+                  <span style={{ color: job.logoText, fontSize: (job.logo?.length ?? 0) > 3 ? 9 : 11, fontWeight: 800 }}>{job.logo}</span>
+                )}
               </div>
               <button
                 className={s.removeBtn}

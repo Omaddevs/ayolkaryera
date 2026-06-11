@@ -1,19 +1,22 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import { lockScroll, unlockScroll } from '../utils/scrollLock';
+import { buildJobsQuery, parseJobsSearchParams } from '../utils/jobFilters';
 import {
   Search, SlidersHorizontal, X, MapPin, Clock, DollarSign, Briefcase,
   ChevronDown, Shield, Bookmark, BookmarkCheck, ChevronLeft, Star,
   Share2, Building2
 } from 'lucide-react';
-import { jobs as allJobs } from '../data/mockData';
 import { useApp } from '../context/AppContext';
+import { useApi, api } from '../hooks/useApi';
+import { transformJob } from '../utils/transform';
 import ApplyModal from '../components/ui/ApplyModal';
 import ShareSheet from '../components/ui/ShareSheet';
 import { buildJobSharePayload } from '../utils/jobShare';
 import s from './Jobs.module.css';
 
 const types     = ["To'liq stavka", "Yarim stavka", "Masofaviy", "Freelance", "Smenali ish"];
-const locations = ["Toshkent", "Samarqand", "Buxoro", "Namangan", "Andijon"];
+const locations = ["Toshkent", "Samarqand", "Buxoro", "Namangan", "Andijon", "Farg'ona"];
 const salaries  = [
   { label: "1–3 mln",  min: 1e6,  max: 3e6       },
   { label: "3–5 mln",  min: 3e6,  max: 5e6       },
@@ -27,51 +30,72 @@ const sorts = [
 ];
 
 export default function Jobs() {
-  const [params]    = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const navigate    = useNavigate();
   const { state, dispatch, toast } = useApp();
 
-  const [query,        setQuery]       = useState(params.get('q') || '');
-  const [filterType,   setFilterType]  = useState(
-    params.get('type') ? [params.get('type')] : []
+  const initial = parseJobsSearchParams(params);
+  const [query,        setQuery]       = useState(initial.query);
+  const [filterType,   setFilterType]  = useState(initial.filterType);
+  const [filterLoc,    setFilterLoc]   = useState(initial.filterLoc);
+  const [filterSalary, setFilterSalary]= useState(
+    params.get('salary_min') ? salaries.find(sal => String(sal.min) === params.get('salary_min')) ?? null : null
   );
-  const [filterLoc,    setFilterLoc]   = useState([]);
-  const [filterSalary, setFilterSalary]= useState(null);
+  const [filterCompany,setFilterCompany]= useState(initial.filterCompany);
   const [sort,         setSort]        = useState('new');
+
+  const jobsUrl = useMemo(() => buildJobsQuery({
+    query, filterType, filterLoc, filterSalary, filterCompany, sort,
+  }), [query, filterType, filterLoc, filterSalary, filterCompany, sort]);
+
+  const { data: resp, loading } = useApi(() => api.get(jobsUrl), [jobsUrl]);
+  const { data: appsResp, reload: reloadApps } = useApi(
+    () => localStorage.getItem('access_token')
+      ? api.get('/api/applications/?page_size=200&scope=mine')
+      : Promise.resolve(null)
+  );
+  const allJobs = (resp?.results ?? []).map(transformJob);
+  const appliedJobIds = new Set(
+    localStorage.getItem('access_token')
+      ? (appsResp?.results ?? []).map(a => a.job)
+      : state.applications.map(a => a.jobId)
+  );
   const [selected,     setSelected]    = useState(null);
   const [showFilters,  setShowFilters] = useState(false);
   const [applyJob,     setApplyJob]    = useState(null);
   const [shareTarget,  setShareTarget] = useState(null);
 
-  const filtered = allJobs
-    .filter(j => {
-      if (query && !j.title.toLowerCase().includes(query.toLowerCase()) &&
-          !j.company.toLowerCase().includes(query.toLowerCase())) return false;
-      if (filterType.length && !filterType.includes(j.type))     return false;
-      if (filterLoc.length  && !filterLoc.includes(j.location))  return false;
-      if (filterSalary) {
-        const sal = parseInt(j.salary.replace(/\s/g, ''), 10);
-        if (sal < filterSalary.min || sal > filterSalary.max) return false;
-      }
-      return true;
-    })
-    .sort((a, b) => {
-      if (sort === 'new') return b.isNew - a.isNew;
-      const sa = parseInt(a.salary.replace(/\s/g, ''), 10);
-      const sb = parseInt(b.salary.replace(/\s/g, ''), 10);
-      return sort === 'salary-hi' ? sb - sa : sa - sb;
-    });
+  const filtered = allJobs;
 
   const toggle     = (arr, setArr, v) => setArr(p => p.includes(v) ? p.filter(x => x !== v) : [...p, v]);
-  const clearAll   = () => { setFilterType([]); setFilterLoc([]); setFilterSalary(null); };
-  const hasFilters = filterType.length || filterLoc.length || filterSalary;
+  const clearAll   = () => {
+    setQuery('');
+    setFilterType([]);
+    setFilterLoc([]);
+    setFilterSalary(null);
+    setFilterCompany(null);
+    setParams({});
+  };
+  const hasFilters = query || filterType.length || filterLoc.length || filterSalary || filterCompany;
+  const filterCount = [
+    query,
+    ...filterType,
+    ...filterLoc,
+    filterSalary ? 1 : null,
+    filterCompany ? 1 : null,
+  ].filter(Boolean).length;
+
+  const handleApplied = async (jobId) => {
+    await reloadApps();
+    if (selected?.id === jobId) setSelected({ ...selected });
+  };
 
   const handleShare = (job, e) => {
     e?.stopPropagation();
     setShareTarget(job);
   };
 
-  const isApplied = (jobId) => state.applications.some(a => a.jobId === jobId);
+  const isApplied = (jobId) => appliedJobIds.has(jobId);
 
   const similarJobs = selected
     ? allJobs.filter(j => j.id !== selected.id && (j.type === selected.type || j.location === selected.location)).slice(0, 3)
@@ -79,22 +103,26 @@ export default function Jobs() {
 
   useEffect(() => {
     const jobId = params.get('job');
-    if (!jobId) return;
-    const job = allJobs.find(j => String(j.id) === jobId);
-    if (job) setSelected(job);
-  }, [params]);
+    if (!jobId || !resp?.results?.length) return;
+    const job = resp.results.map(transformJob).find(j => String(j.id) === jobId);
+    if (job) setSelected(prev => (prev?.id === job.id ? prev : job));
+  }, [params, resp]);
 
   useEffect(() => {
     if (!selected && !showFilters) return undefined;
-
-    const scrollParent = document.querySelector('.page-shell');
-    const prevOverflow = scrollParent?.style.overflow ?? '';
-    if (scrollParent) scrollParent.style.overflow = 'hidden';
-
-    return () => {
-      if (scrollParent) scrollParent.style.overflow = prevOverflow;
-    };
+    lockScroll();
+    return () => unlockScroll();
   }, [selected, showFilters]);
+
+  if (loading && allJobs.length === 0) {
+    return (
+      <div style={{ padding: '40px 20px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {[...Array(6)].map((_, i) => (
+          <div key={i} style={{ height: 76, background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', animation: 'pulse 1.5s ease-in-out infinite' }} />
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className={`${s.page} ${selected ? s.pageDetailOpen : ''}`}>
@@ -115,7 +143,7 @@ export default function Jobs() {
           onClick={() => setShowFilters(v => !v)}
         >
           <SlidersHorizontal size={15} />
-          Filterlar {hasFilters ? `(${[...filterType, ...filterLoc, ...(filterSalary ? [1] : [])].length})` : ''}
+          Filterlar {hasFilters ? `(${filterCount})` : ''}
         </button>
         <div className={s.sortWrap}>
           <SortSelect value={sort} onChange={setSort} />
@@ -192,6 +220,13 @@ export default function Jobs() {
         <div className={`${s.listCol} ${selected ? s.listShrink : ''}`}>
           <div className={s.listHeader}>
             <span className={s.resultsCount}>{filtered.length} ta ish topildi</span>
+            {filterCompany && (
+              <button className={s.companyChip} onClick={() => setFilterCompany(null)}>
+                <Building2 size={12} />
+                {allJobs.find(j => j.companyId === filterCompany)?.company ?? ''}
+                <X size={11} />
+              </button>
+            )}
           </div>
           <div className={s.list}>
             {filtered.length === 0 && (
@@ -207,8 +242,11 @@ export default function Jobs() {
                 className={`${s.jobRow} ${selected?.id === job.id ? s.jobRowActive : ''}`}
                 onClick={() => setSelected(selected?.id === job.id ? null : job)}
               >
-                <div className={s.jobLogo} style={{ background: job.color }}>
-                  <span style={{ color: job.logoText, fontSize: job.logo.length > 3 ? 8 : 10, fontWeight: 800 }}>{job.logo}</span>
+                <div className={s.jobLogo} style={{ background: job.logoImage ? '#f8fafc' : job.color }}>
+                  {job.logoImage
+                    ? <img src={job.logoImage} alt={job.company} style={{ width: '100%', height: '100%', objectFit: 'contain', padding: 3 }} />
+                    : <span style={{ color: job.logoText, fontSize: (job.logo?.length ?? 0) > 3 ? 8 : 10, fontWeight: 800 }}>{job.logo}</span>
+                  }
                 </div>
                 <div className={s.jobInfo}>
                   <div className={s.jobTop}>
@@ -256,20 +294,20 @@ export default function Jobs() {
             </div>
             <div className={s.detailScroll}>
               <div className={s.detailHeader}>
-                <div className={s.detailLogo} style={{ background: selected.color }}>
-                  <span style={{ color: selected.logoText, fontSize: selected.logo.length > 3 ? 12 : 14, fontWeight: 800 }}>
-                    {selected.logo}
-                  </span>
+                <div className={s.detailLogo} style={{ background: selected.logoImage ? '#f8fafc' : selected.color }}>
+                  {selected.logoImage
+                    ? <img src={selected.logoImage} alt={selected.company} style={{ width: '100%', height: '100%', objectFit: 'contain', padding: 4 }} />
+                    : <span style={{ color: selected.logoText, fontSize: (selected.logo?.length ?? 0) > 3 ? 12 : 14, fontWeight: 800 }}>{selected.logo}</span>
+                  }
                 </div>
                 <div>
                   <h2 className={s.detailTitle}>{selected.title}</h2>
                   <button
                     className={s.detailCompany}
-                    onClick={() => navigate('/companies')}
+                    onClick={() => navigate(`/companies?company=${selected.companyId}`)}
                   >
                     <Building2 size={13} />
                     {selected.company}
-                    <Shield size={12} color="var(--success)" />
                   </button>
                 </div>
               </div>
@@ -370,7 +408,12 @@ export default function Jobs() {
         )}
       </div>
 
-      <ApplyModal job={applyJob} open={!!applyJob} onClose={() => setApplyJob(null)} />
+      <ApplyModal
+        job={applyJob}
+        open={!!applyJob}
+        onClose={() => setApplyJob(null)}
+        onApplied={handleApplied}
+      />
 
       <ShareSheet
         open={!!shareTarget}

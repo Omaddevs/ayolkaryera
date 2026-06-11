@@ -13,10 +13,14 @@ export default function JobCard({ job, onClick, compact = false }) {
 
   return (
     <div className={`${s.card} ${compact ? s.compact : ''}`} onClick={onClick} role="button" tabIndex={0} onKeyDown={e => e.key === 'Enter' && onClick?.()}>
-      <div className={s.logo} style={{ background: job.color }}>
-        <span style={{ color: job.logoText, fontSize: job.logo.length > 3 ? 9 : 11, fontWeight: 800, lineHeight: 1.1 }}>
-          {job.logo}
-        </span>
+      <div className={s.logo} style={{ background: job.logoImage ? '#f8fafc' : job.color }}>
+        {job.logoImage ? (
+          <img src={job.logoImage} alt={job.company} style={{ width: '100%', height: '100%', objectFit: 'contain', padding: 4 }} />
+        ) : (
+          <span style={{ color: job.logoText, fontSize: (job.logo?.length ?? 0) > 3 ? 9 : 11, fontWeight: 800, lineHeight: 1.1 }}>
+            {job.logo}
+          </span>
+        )}
       </div>
 
       <div className={s.body}>

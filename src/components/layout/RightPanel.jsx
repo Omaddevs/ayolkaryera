@@ -1,13 +1,39 @@
 import { useNavigate } from 'react-router-dom';
 import { MapPin, Shield, ChevronRight, User, Briefcase, GraduationCap } from 'lucide-react';
-import { companies, careerTools, user } from '../../data/mockData';
+import { useApi, api } from '../../hooks/useApi';
+import { transformCompany } from '../../utils/transform';
+import { careerTools } from '../../data/mockData';
 import s from './RightPanel.module.css';
 
 const toolIcons = { user: User, briefcase: Briefcase, 'graduation-cap': GraduationCap };
 
+function getStoredUser() {
+  try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch { return null; }
+}
+
+function calcCompletion(u) {
+  if (!u) return 0;
+  const fields = [u.first_name, u.last_name, u.email, u.phone, u.location, u.title, u.bio];
+  const filled = fields.filter(Boolean).length;
+  return Math.round((filled / fields.length) * 100);
+}
+
 export default function RightPanel() {
   const navigate = useNavigate();
-  const topCompanies = companies.slice(0, 4);
+  const { data: compsResp } = useApi(() => api.get('/api/companies/?page_size=4'));
+
+  const storedUser  = getStoredUser();
+  const isLoggedIn  = !!localStorage.getItem('access_token');
+  const displayName = storedUser
+    ? (`${storedUser.first_name || ''} ${storedUser.last_name || ''}`.trim() || storedUser.email || 'Mening profilim')
+    : 'Mehmon';
+  const location   = storedUser?.location || '';
+  const title      = storedUser?.title    || '';
+  const completion = isLoggedIn ? calcCompletion(storedUser) : 0;
+
+  const topCompanies = compsResp?.results
+    ? compsResp.results.slice(0, 4).map(transformCompany)
+    : [];
 
   return (
     <aside className={s.panel}>
@@ -22,22 +48,28 @@ export default function RightPanel() {
             </svg>
           </div>
           <div>
-            <div className={s.profileName}>{user.name}</div>
-            <div className={s.profileLocation}>
-              <MapPin size={11} /> {user.location}
-            </div>
-            <div className={s.profileTitle}>{user.title}</div>
+            <div className={s.profileName}>{displayName}</div>
+            {location && (
+              <div className={s.profileLocation}>
+                <MapPin size={11} /> {location}
+              </div>
+            )}
+            {title && <div className={s.profileTitle}>{title}</div>}
           </div>
         </div>
 
-        <div className={s.progressRow}>
-          <span className={s.progressLabel}>Profil to'ldirilganlik darajasi</span>
-          <span className={s.progressPct}>{user.completion}%</span>
-        </div>
-        <div className={s.bar}><div className={s.fill} style={{ width: `${user.completion}%` }} /></div>
+        {isLoggedIn && (
+          <>
+            <div className={s.progressRow}>
+              <span className={s.progressLabel}>Profil to'ldirilganlik darajasi</span>
+              <span className={s.progressPct}>{completion}%</span>
+            </div>
+            <div className={s.bar}><div className={s.fill} style={{ width: `${completion}%` }} /></div>
+          </>
+        )}
 
-        <button className={s.fillBtn} onClick={() => navigate('/settings')}>
-          Profilni to'ldirish
+        <button className={s.fillBtn} onClick={() => navigate(isLoggedIn ? '/settings' : '/login')}>
+          {isLoggedIn ? "Profilni to'ldirish" : 'Kirish yoki Ro\'yxatdan o\'tish'}
         </button>
       </div>
 
@@ -54,11 +86,15 @@ export default function RightPanel() {
             <button
               key={c.id}
               className={s.logo}
-              style={{ background: c.color }}
+              style={{ background: c.logoImage ? '#f8fafc' : c.color }}
               onClick={() => navigate('/companies')}
               title={c.name}
             >
-              <span style={{ color: c.textColor, fontSize: 10, fontWeight: 800 }}>{c.logo}</span>
+              {c.logoImage ? (
+                <img src={c.logoImage} alt={c.name} style={{ width: '100%', height: '100%', objectFit: 'contain', padding: 4 }} />
+              ) : (
+                <span style={{ color: c.textColor, fontSize: 10, fontWeight: 800 }}>{c.logo}</span>
+              )}
             </button>
           ))}
         </div>

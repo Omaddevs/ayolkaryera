@@ -1,14 +1,13 @@
-import { NavLink, useLocation } from 'react-router-dom';
-import { Home, Search, FileText, Star, CheckSquare, MessageCircle, Building2, BookOpen, Settings, Sparkles, Sun, Moon, X } from 'lucide-react';
-import { navItems } from '../../data/mockData';
+import { NavLink } from 'react-router-dom';
+import { Home, Search, FileText, Star, CheckSquare, MessageCircle, Building2, BookOpen, Settings, Megaphone, Sun, Moon, X, Mail } from 'lucide-react';
+import { navItems, TELEGRAM_POST_URL } from '../../data/mockData';
 import { useApp } from '../../context/AppContext';
 import s from './Sidebar.module.css';
 
-const icons = { home: Home, search: Search, 'file-text': FileText, star: Star, 'check-square': CheckSquare, 'message-circle': MessageCircle, building: Building2, 'book-open': BookOpen, settings: Settings };
+const icons = { home: Home, search: Search, 'file-text': FileText, star: Star, 'check-square': CheckSquare, 'message-circle': MessageCircle, building: Building2, 'book-open': BookOpen, settings: Settings, mail: Mail };
 
 export default function Sidebar() {
   const { state, dispatch, totalUnread } = useApp();
-  const location = useLocation();
 
   return (
     <>
@@ -47,17 +46,16 @@ export default function Sidebar() {
           })}
         </nav>
 
-        <div className={s.aiCard}>
-          <div className={s.aiHeader}>
-            <Sparkles size={13} color="var(--primary)" />
-            <span>AI yordamida</span>
-          </div>
-          <p className={s.aiTitle}>CV yarating</p>
-          <p className={s.aiDesc}>1 daqiqada professional CV tayyorla.</p>
-          <NavLink to="/cv" className={s.aiBtn} onClick={() => dispatch({ type: 'CLOSE_SIDEBAR' })}>
-            CV yaratish
-          </NavLink>
-        </div>
+        <a
+          href={TELEGRAM_POST_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={s.postBtn}
+          onClick={() => dispatch({ type: 'CLOSE_SIDEBAR' })}
+        >
+          <Megaphone size={16} />
+          Elon berish
+        </a>
 
         <div className={s.footer}>
           <span className={s.footerLabel}>

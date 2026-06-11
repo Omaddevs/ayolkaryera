@@ -1,4 +1,6 @@
 import { useLocation, Outlet } from 'react-router-dom';
+import { useEffect } from 'react';
+import { forceUnlockScroll } from '../../utils/scrollLock';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import MobileNav from './MobileNav';
@@ -10,6 +12,11 @@ const withRightPanel = ['/'];
 
 export default function AppLayout() {
   const { pathname } = useLocation();
+
+  useEffect(() => {
+    forceUnlockScroll();
+  }, [pathname]);
+
   const showRight = withRightPanel.includes(pathname);
 
   return (

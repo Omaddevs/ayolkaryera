@@ -108,34 +108,6 @@
 }
 .card:hover .cardBtn { gap: 8px; }
 
-/* AI */
-.aiTip {
-  display: flex; align-items: center; gap: 16px;
-  background: linear-gradient(135deg, var(--info-bg) 0%, var(--purple-bg) 100%);
-  border: 1.5px solid var(--info-border);
-  border-radius: var(--r-xl); padding: 20px 24px;
-  flex-wrap: wrap;
-}
-
-.aiIconWrap {
-  width: 48px; height: 48px; border-radius: var(--r-md);
-  background: var(--surface); color: var(--info);
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0; box-shadow: var(--shadow-sm);
-}
-
-.aiTitle { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
-.aiDesc { font-size: 12.5px; color: var(--text-3); line-height: 1.5; }
-
-.aiBtn {
-  padding: 10px 20px; border-radius: var(--r);
-  background: var(--info); color: #fff;
-  font-size: 13px; font-weight: 600;
-  white-space: nowrap; margin-left: auto;
-  transition: background var(--t);
-}
-.aiBtn:hover { background: #2563eb; }
-
 .empty {
   display: flex; flex-direction: column; align-items: center; gap: 12px;
   padding: 40px; color: var(--text-muted); font-size: 14px;
@@ -410,8 +382,6 @@
   .grid { grid-template-columns: 1fr; gap: 10px; width: 100%; }
   .card { width: 100%; box-sizing: border-box; }
   .catRow { width: 100%; }
-  .aiTip { flex-direction: column; align-items: stretch; width: 100%; padding: var(--card-pad); box-sizing: border-box; }
-  .aiBtn { margin-left: 0; width: 100%; text-align: center; justify-content: center; display: flex; }
 
   .articleHeader {
     flex-direction: column;

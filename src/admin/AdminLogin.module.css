@@ -1,0 +1,292 @@
+/* ── Page ── */
+.page {
+  min-height: 100vh;
+  display: flex;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  background: #f0f2f7;
+}
+
+/* ── Left panel ── */
+.left {
+  flex: 1;
+  background: linear-gradient(145deg, #0f172a 0%, #0c0f1e 55%, #180d36 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 48px;
+  position: relative;
+  overflow: hidden;
+}
+.left::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 15% 25%, rgba(233,30,140,0.2) 0%, transparent 55%),
+    radial-gradient(circle at 85% 75%, rgba(139,92,246,0.18) 0%, transparent 55%),
+    radial-gradient(circle at 50% 100%, rgba(59,130,246,0.08) 0%, transparent 50%);
+}
+/* Decorative grid */
+.left::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+.leftInner {
+  position: relative;
+  z-index: 1;
+  max-width: 380px;
+  width: 100%;
+}
+
+.brandMark {
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #e91e8c, #8b5cf6);
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  box-shadow: 0 8px 32px rgba(233,30,140,0.4), 0 0 0 1px rgba(255,255,255,0.1);
+}
+.brandName {
+  font-size: 34px;
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 8px;
+  letter-spacing: -0.8px;
+  line-height: 1.1;
+}
+.brandTagline {
+  font-size: 15px;
+  color: rgba(255,255,255,0.45);
+  margin: 0 0 44px;
+  font-weight: 400;
+}
+
+.features { display: flex; flex-direction: column; gap: 14px; }
+.featureItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: rgba(255,255,255,0.7);
+  font-size: 14px;
+  font-weight: 400;
+}
+.featureIcon {
+  width: 38px;
+  height: 38px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+/* ── Right panel ── */
+.right {
+  width: 500px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 52px;
+  background: #f0f2f7;
+}
+
+/* ── Card ── */
+.card { width: 100%; max-width: 400px; }
+
+.cardHeader { text-align: center; margin-bottom: 32px; }
+.cardIcon {
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, #fdf2f8, #f5f3ff);
+  border: 1.5px solid rgba(233,30,140,0.15);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  box-shadow: 0 4px 16px rgba(233,30,140,0.1);
+}
+.cardTitle {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 8px;
+  letter-spacing: -0.4px;
+}
+.cardSub {
+  font-size: 13.5px;
+  color: #64748b;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* ── Error ── */
+.errorBox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 13px;
+  color: #dc2626;
+  margin-bottom: 20px;
+}
+
+/* ── Form ── */
+.form { display: flex; flex-direction: column; gap: 18px; }
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  letter-spacing: 0.1px;
+}
+.input {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 11px;
+  font-size: 14px;
+  color: #0f172a;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  box-sizing: border-box;
+  font-family: inherit;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.input:focus {
+  border-color: #e91e8c;
+  box-shadow: 0 0 0 4px rgba(233,30,140,0.09);
+}
+.input::placeholder { color: #b0bec5; }
+
+.passWrap { position: relative; }
+.passInput { padding-right: 46px; }
+.eyeBtn {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 6px;
+  transition: color 0.15s;
+}
+.eyeBtn:hover { color: #475569; }
+
+/* ── Submit ── */
+.submitBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13.5px;
+  background: linear-gradient(135deg, #e91e8c 0%, #9333ea 100%);
+  color: #fff;
+  border: none;
+  border-radius: 11px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s, box-shadow 0.15s;
+  margin-top: 4px;
+  font-family: inherit;
+  box-shadow: 0 4px 20px rgba(233,30,140,0.35);
+}
+.submitBtn:hover:not(:disabled) {
+  opacity: 0.93;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(233,30,140,0.45);
+}
+.submitBtn:active { transform: translateY(0); }
+.submitBtn:disabled { opacity: 0.65; cursor: not-allowed; box-shadow: none; }
+
+/* ── Spinner ── */
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Divider ── */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 14px;
+  color: #b0bec5;
+  font-size: 12px;
+}
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e2e8f0;
+}
+
+/* ── Demo button ── */
+.demoBtn {
+  width: 100%;
+  padding: 12px;
+  border: 1.5px dashed #d1d9e6;
+  border-radius: 11px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  font-family: inherit;
+}
+.demoBtn:hover {
+  border-color: #e91e8c;
+  color: #e91e8c;
+  background: #fdf2f8;
+}
+
+/* ── Hint ── */
+.hint {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 2;
+}
+.hint p { margin: 0; }
+.hint strong { color: #374151; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .left { display: none; }
+  .right { width: 100%; padding: 36px 24px; background: #f0f2f7; }
+  .card { max-width: 420px; }
+}

@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import {
   Clock, ArrowRight, Search, X, Share2, BookOpen, ChevronLeft, Star,
-  FileText, Target, Home, Briefcase, DollarSign, Link2, Lightbulb, Sparkles,
+  FileText, Target, Home, Briefcase, DollarSign, Link2, Lightbulb,
 } from 'lucide-react';
-import { articles } from '../data/mockData';
 import { useApp } from '../context/AppContext';
+import { useApi, api } from '../hooks/useApi';
+import { transformArticle } from '../utils/transform';
 import s from './Advice.module.css';
 
 const categories = ['Barchasi', 'CV maslahat', 'Suhbat tayyorligi', 'Karyera', 'Ish madaniyati', 'Muzokaralar', 'Shaxsiy brend'];
@@ -50,6 +51,9 @@ const getContent = (article) => [
 ];
 
 export default function Advice() {
+  const { data: resp, loading } = useApi(() => api.get('/api/articles/?page_size=100'));
+  const articles = (resp?.results ?? []).map(transformArticle);
+
   const [cat, setCat] = useState('Barchasi');
   const [query, setQuery] = useState('');
   const [detail, setDetail] = useState(null);
@@ -63,7 +67,7 @@ export default function Advice() {
     return true;
   });
 
-  const featured = articles.find(a => a.featured);
+  const featured = articles.find(a => a.featured) ?? articles[0];
   const rest = filtered.filter(a => !a.featured || cat !== 'Barchasi' || query);
   const related = detail
     ? articles.filter(a => a.id !== detail.id && a.category === detail.category).slice(0, 2)
@@ -89,8 +93,20 @@ export default function Advice() {
     toast(`"${article.title}" havolasi nusxalandi`, 'success');
   };
 
+  if (loading && articles.length === 0) {
+    return (
+      <div style={{ padding: '20px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(280px,1fr))', gap: 16 }}>
+        {[...Array(6)].map((_, i) => (
+          <div key={i} style={{ height: 200, background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--border)', animation: 'pulse 1.5s ease-in-out infinite' }} />
+        ))}
+      </div>
+    );
+  }
+
   if (detail) {
-    const paragraphs = getContent(detail);
+    const paragraphs = detail.content
+      ? detail.content.split('\n\n').filter(Boolean)
+      : getContent(detail);
     return (
       <div className={s.detailPage}>
         <div className={s.progressBar} style={{ width: `${progress}%` }} />
@@ -245,17 +261,6 @@ export default function Advice() {
           <p>Bu kategoriyada maqola yo'q</p>
         </div>
       )}
-
-      <div className={s.aiTip}>
-        <div className={s.aiIconWrap}><Sparkles size={24} /></div>
-        <div>
-          <h3 className={s.aiTitle}>AI yordamchi</h3>
-          <p className={s.aiDesc}>
-            Karyerangiz haqida savol berishingiz mumkin. AI suhbat tayyorgarligida, CV yozishda va ish muzokaralarida yordam beradi.
-          </p>
-        </div>
-        <button type="button" className={s.aiBtn}>Savol berish</button>
-      </div>
     </div>
   );
 }

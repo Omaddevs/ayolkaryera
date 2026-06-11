@@ -100,13 +100,16 @@ export const articles = [
 ];
 
 // ─── Nav items ────────────────────────────────────────────────────────────────
+export const TELEGRAM_POST_URL = import.meta.env.VITE_TELEGRAM_URL || 'https://t.me/Ayol_Karyera';
+
 export const navItems = [
   { id: 'home',    path: '/',            label: 'Bosh sahifa',        icon: 'home' },
   { id: 'jobs',    path: '/jobs',        label: 'Ish topish',         icon: 'search' },
   { id: 'cv',      path: '/cv',          label: 'CV yaratish',        icon: 'file-text', badge: 'Yangi' },
   { id: 'saved',   path: '/saved',       label: 'Saqlangan ishlar',   icon: 'star' },
   { id: 'apps',    path: '/applications',label: 'Arizalarim',         icon: 'check-square' },
-  { id: 'msgs',    path: '/messages',    label: 'Xabarlar',           icon: 'message-circle', badgeCount: 3 },
+  { id: 'msgs',    path: '/messages',    label: 'Xabarlar',           icon: 'message-circle' },
+  { id: 'contact', path: '/contact',   label: 'Aloqa',              icon: 'mail' },
   { id: 'companies', path: '/companies', label: 'Kompaniyalar',       icon: 'building' },
   { id: 'advice',  path: '/advice',      label: 'Karyera maslahatlari', icon: 'book-open' },
   { id: 'settings', path: '/settings',  label: 'Sozlamalar',         icon: 'settings' },

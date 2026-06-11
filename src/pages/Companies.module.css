@@ -81,47 +81,86 @@
 .empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 60px 20px; color: var(--text-muted); font-size: 14px; }
 
 /* ── Modal ── */
-.modalBody { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-xl); }
+.modalBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0 0 var(--r-xl) var(--r-xl);
+}
 
 .heroBanner {
-  height: 110px;
+  height: 150px;
   position: relative;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: 0;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .modalClose {
   position: absolute;
   top: 12px; right: 12px;
-  width: 32px; height: 32px;
+  width: 34px; height: 34px;
   border-radius: 50%;
-  background: rgba(0,0,0,0.18);
+  background: rgba(0,0,0,0.22);
+  backdrop-filter: blur(6px);
   display: flex; align-items: center; justify-content: center;
   color: #fff;
   transition: background var(--t);
+  z-index: 10;
+  cursor: pointer;
+  border: none;
+  pointer-events: auto;
 }
-.modalClose:hover { background: rgba(0,0,0,0.35); }
+.modalClose:hover { background: rgba(0,0,0,0.4); }
 
+/* Text-only logo (colored banner) */
 .heroLogo {
-  width: 72px; height: 72px;
-  border-radius: var(--r-md);
-  background: rgba(255,255,255,0.25);
+  width: 84px; height: 84px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.22);
+  backdrop-filter: blur(8px);
   display: flex; align-items: center; justify-content: center;
-  border: 3px solid rgba(255,255,255,0.5);
-  transform: translateY(36px);
+  border: 3px solid rgba(255,255,255,0.55);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  transform: translateY(42px);
   flex-shrink: 0;
+  z-index: 1;
+}
+
+/* Image logo (light banner) */
+.heroLogoImg {
+  width: 104px; height: 104px;
+  border-radius: 22px;
+  background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  border: none;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.13), 0 2px 8px rgba(0,0,0,0.08);
+  transform: translateY(52px);
+  flex-shrink: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.heroBigImg {
+  width: 100%; height: 100%;
+  object-fit: contain;
+  padding: 12px;
+  display: block;
 }
 
 .modalContent {
-  padding: 48px 24px 24px;
+  padding: 64px 24px 24px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-height: calc(90vh - 110px);
+  flex: 1;
+  min-height: 0;
+  overscroll-behavior: contain;
 }
 
 .compHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -203,8 +242,33 @@
   border: 1.5px solid var(--border);
   border-radius: var(--r);
   transition: all var(--t);
+  cursor: pointer;
 }
 .jobItem:hover { border-color: var(--primary-20); background: var(--primary-bg); }
+
+.jobItemActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.viewJobBtn {
+  padding: 7px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--surface);
+  white-space: nowrap;
+  transition: all var(--t);
+}
+.viewJobBtn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-bg);
+}
 
 .jobItemInfo { flex: 1; min-width: 0; }
 .jobItemTitle { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; display: block; }
@@ -235,6 +299,151 @@
 }
 .seeAllBtn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-bg); }
 
+/* Job detail view inside modal */
+.jobDetail {
+  padding: 20px 22px 24px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.jobDetailBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+  align-self: flex-start;
+  padding: 4px 0;
+}
+.jobDetailBack:hover { opacity: 0.85; }
+
+.jobDetailHeader {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.jobDetailLogo {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.jobDetailTitle {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.jobDetailCompany {
+  font-size: 13px;
+  color: var(--text-3);
+  font-weight: 600;
+}
+
+.jobDetailMeta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px;
+}
+
+.jobDetailMetaItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.jobDetailMetaLabel {
+  display: block;
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.jobDetailMetaVal {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+.jobDetailTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jobDetailTag {
+  padding: 4px 10px;
+  border-radius: var(--r-full);
+  background: var(--primary-bg);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.jobDetailSection h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.jobDetailSection p {
+  font-size: 13.5px;
+  color: var(--text-2);
+  line-height: 1.7;
+}
+
+.jobDetailSection ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jobDetailSection li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.jobDetailApply {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: var(--r);
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 4px;
+  transition: background var(--t);
+}
+.jobDetailApply:hover { background: var(--primary-dark); }
+
 @media (max-width: 767px) {
   .page { gap: var(--page-gap); }
   .header { flex-wrap: wrap; width: 100%; }
@@ -245,8 +454,14 @@
 }
 
 @media (max-width: 600px) {
-  .heroLogo { width: 58px; height: 58px; transform: translateY(29px); }
-  .modalContent { padding-top: 40px; }
+  .heroBanner { height: 120px; }
+  .heroLogo { width: 72px; height: 72px; transform: translateY(36px); }
+  .heroLogoImg { width: 88px; height: 88px; transform: translateY(44px); }
+  .modalContent { padding: 56px 16px 16px; }
+  .jobItem { flex-direction: column; align-items: stretch; }
+  .jobItemActions { justify-content: stretch; }
+  .jobItemActions button { flex: 1; justify-content: center; }
+  .jobDetailMeta { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 360px) {

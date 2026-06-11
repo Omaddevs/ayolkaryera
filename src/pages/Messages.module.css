@@ -27,6 +27,31 @@
 
 .listHeader { padding: 18px 16px 8px; }
 .listTitle { font-size: 17px; font-weight: 800; color: var(--text); }
+.demoHint { display: block; font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+.emptyState {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.emptyState svg { opacity: 0.35; }
+.spinner { animation: spin 0.8s linear infinite; color: var(--primary); opacity: 1 !important; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.retryBtn {
+  padding: 7px 14px;
+  border-radius: var(--r);
+  background: var(--primary-bg);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--primary-light);
+}
+.retryBtn:hover { background: var(--primary-light); }
 
 .searchBox {
   display: flex; align-items: center; gap: 8px;

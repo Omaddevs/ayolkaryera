@@ -1,7 +1,8 @@
-import { useState, useRef, forwardRef } from 'react';
+import { useState, useRef, forwardRef, useEffect } from 'react';
 import { ChevronRight, ChevronLeft, Check, Plus, Trash2, Download, Eye, User, Briefcase, GraduationCap, Star } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { downloadCvPdf, getCvFilename } from '../utils/downloadCvPdf';
+import { downloadCvPdf } from '../utils/downloadCvPdf';
+import { loadCvData, saveCvData, getCvFilename } from '../utils/cvStorage';
 import s from './CV.module.css';
 
 const steps = [
@@ -24,12 +25,49 @@ export default function CV() {
   const [downloading, setDownloading] = useState(false);
   const cvRef = useRef(null);
 
-  const [personal, setPersonal] = useState({ name: 'Malika Nosirova', title: 'Marketing mutaxassisi', phone: '+998 90 123 45 67', email: 'malika@example.com', location: "Toshkent, O'zbekiston", summary: "Kreativ va natijalarga yo'naltirilgan marketing mutaxassisi. 3 yillik tajriba." });
-  const [exps, setExps] = useState([{ id: 1, company: 'Uzum Market', position: 'Marketing koordinator', from: '2023-01', to: '', current: true, desc: "SMM va kontent marketing boshqaruvi. Instagram auditoriyasini 40% ga oshirdim." }]);
-  const [edus, setEdus] = useState([{ id: 1, school: "Toshkent Davlat Iqtisodiyot Universiteti", degree: "Bakalavr", field: "Marketing", from: '2019-09', to: '2023-06' }]);
-  const [skills, setSkills] = useState(['Microsoft Office', 'Google Analytics', 'Canva', 'Komunikatsiya']);
+  const defaultPersonal = { name: '', title: '', phone: '', email: '', location: '', summary: '' };
+  const [personal, setPersonal] = useState(defaultPersonal);
+  const [exps, setExps] = useState([emptyExp()]);
+  const [edus, setEdus] = useState([emptyEdu()]);
+  const [skills, setSkills] = useState([]);
+  const [customSkill, setCustomSkill] = useState('');
+
+  useEffect(() => {
+    const saved = loadCvData();
+    if (saved) {
+      if (saved.personal) setPersonal(saved.personal);
+      if (saved.exps?.length) setExps(saved.exps);
+      if (saved.edus?.length) setEdus(saved.edus);
+      if (saved.skills?.length) setSkills(saved.skills);
+      return;
+    }
+    try {
+      const user = JSON.parse(localStorage.getItem('user') || 'null');
+      if (user) {
+        setPersonal({
+          name: `${user.first_name || ''} ${user.last_name || ''}`.trim(),
+          title: user.title || '',
+          phone: user.phone || '',
+          email: user.email || '',
+          location: user.location || '',
+          summary: user.bio || '',
+        });
+      }
+    } catch { /* ignore */ }
+  }, []);
+
+  useEffect(() => {
+    saveCvData({ personal, exps, edus, skills });
+  }, [personal, exps, edus, skills]);
 
   const p = (k, v) => setPersonal(prev => ({ ...prev, [k]: v }));
+
+  const addCustomSkill = () => {
+    const sk = customSkill.trim();
+    if (!sk) return;
+    setSkills(prev => prev.includes(sk) ? prev : [...prev, sk]);
+    setCustomSkill('');
+  };
 
   const toggleSkill = sk => setSkills(prev => prev.includes(sk) ? prev.filter(s => s !== sk) : [...prev, sk]);
 
@@ -54,7 +92,7 @@ export default function CV() {
       <div className={s.header}>
         <div>
           <h1 className={s.pageTitle}>CV Yaratish</h1>
-          <p className={s.pageSub}>AI yordamida professional CV tayyorlang</p>
+          <p className={s.pageSub}>Professional CV tayyorlang va saqlang</p>
         </div>
         <div className={s.headerActions}>
           {(preview || step === 5) && (
@@ -184,6 +222,21 @@ export default function CV() {
                     ))}
                   </div>
                 </div>
+                <div className={s.field} style={{ marginTop: 12 }}>
+                  <label className={s.fieldLabel}>O&apos;z ko&apos;nikmangizni qo&apos;shing</label>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <input
+                      className={s.fieldInput}
+                      value={customSkill}
+                      onChange={e => setCustomSkill(e.target.value)}
+                      placeholder="Masalan: SMM, Ingliz tili..."
+                      onKeyDown={e => e.key === 'Enter' && addCustomSkill()}
+                    />
+                    <button type="button" className={s.addBtn} onClick={addCustomSkill}>
+                      <Plus size={15}/> Qo&apos;shish
+                    </button>
+                  </div>
+                </div>
               </FormSection>
             )}
 
@@ -212,7 +265,16 @@ export default function CV() {
                 </button>
               )}
               {step < steps.length && (
-                <button className={s.nextBtn} onClick={() => setStep(s => s + 1)}>
+                <button
+                  className={s.nextBtn}
+                  onClick={() => {
+                    if (step === 1 && !personal.name.trim()) {
+                      toast("To'liq ismni kiriting", 'warning');
+                      return;
+                    }
+                    setStep(s => s + 1);
+                  }}
+                >
                   Keyingisi <ChevronRight size={16}/>
                 </button>
               )}

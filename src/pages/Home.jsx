@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Search, FileText, Shield, Users, Star, Home as HomeIcon, Clock, Heart, ChevronDown, ChevronRight, MapPin, DollarSign, Briefcase, FileText as FT, Building, Headphones, Smile } from 'lucide-react';
 import JobCard from '../components/ui/JobCard';
 import BannerSection from '../components/home/BannerSection';
-import { jobs, stats, companies as allCompanies } from '../data/mockData';
+import { useApi, api } from '../hooks/useApi';
+import { transformJob, transformCompany } from '../utils/transform';
 import s from './Home.module.css';
 
 const quickFilters = [
@@ -17,17 +18,43 @@ const statIcons = { 'file-text': FT, building: Building, users: Users, headphone
 
 export default function Home() {
   const navigate = useNavigate();
+  const { data: jobsResp  } = useApi(() => api.get('/api/jobs/?page_size=20&is_featured=true'));
+  const { data: compsResp } = useApi(() => api.get('/api/companies/?page_size=20'));
+  const { data: allJobsResp  } = useApi(() => api.get('/api/jobs/?page_size=1'));
+  const { data: allCompsResp } = useApi(() => api.get('/api/companies/?page_size=1'));
+
+  const STATS = [
+    { icon: 'file-text', label: "Ish e'lonlari",    value: allJobsResp?.count  ? `${allJobsResp.count}+`  : '...' },
+    { icon: 'building',  label: 'Kompaniyalar',      value: allCompsResp?.count ? `${allCompsResp.count}+` : '...' },
+    { icon: 'users',     label: 'Foydalanuvchilar',  value: '5000+' },
+    { icon: 'headphones',label: 'Yordam',            value: '24/7'  },
+  ];
+
+  const jobs        = (jobsResp?.results  ?? []).map(transformJob);
+  const allCompanies = (compsResp?.results ?? []).map(transformCompany);
+
   const [activeFilter, setActiveFilter] = useState(null);
   const [showAll, setShowAll] = useState(false);
   const [direction, setDirection] = useState({ yo: '', type: '', loc: '', salary: '' });
 
-  const featuredJobs = jobs.slice(0, showAll ? 6 : 3);
+  const featuredJobs = jobs.slice(0, showAll ? 20 : 8);
 
   const handleSearch = () => {
-    const parts = [direction.yo, direction.type, direction.loc, direction.salary].filter(Boolean);
     const params = new URLSearchParams();
-    if (parts.length) params.set('q', parts.join(' '));
+    if (direction.yo?.trim()) params.set('search', direction.yo.trim());
     if (direction.type) params.set('type', direction.type);
+    if (direction.loc) params.set('location', direction.loc);
+    if (direction.salary) {
+      const salaryMap = {
+        '1-3 mln': { min: 1000000, max: 3000000 },
+        '3-5 mln': { min: 3000000, max: 5000000 },
+        '5-10 mln': { min: 5000000, max: 10000000 },
+        '10+ mln': { min: 10000000 },
+      };
+      const band = salaryMap[direction.salary];
+      if (band?.min) params.set('salary_min', String(band.min));
+      if (band?.max) params.set('salary_max', String(band.max));
+    }
     navigate(`/jobs${params.toString() ? `?${params.toString()}` : ''}`);
   };
 
@@ -61,7 +88,7 @@ export default function Home() {
 
           <div className={s.heroVisual}>
             <img
-              src="/images/hero-woman.png?v=9"
+              src="/images/hero-images.png?v=10"
               alt="Professional ayol — karyera platformasi"
               className={s.heroImage}
               width={420}
@@ -139,10 +166,14 @@ export default function Home() {
           <button className={s.seeAll} onClick={() => navigate('/companies')}>Barchasini ko'rish →</button>
         </div>
         <div className={s.companiesRow}>
-          {allCompanies.slice(0,6).map(c => (
-            <button key={c.id} className={s.companyChip} onClick={() => navigate('/companies')}>
-              <div className={s.companyLogo} style={{background:c.color}}>
-                <span style={{color:c.textColor,fontSize:c.logo.length>3?9:11,fontWeight:800}}>{c.logo}</span>
+          {allCompanies.slice(0, 20).map(c => (
+            <button key={c.id} className={s.companyChip} onClick={() => navigate(`/companies?company=${c.id}`)}>
+              <div className={s.companyLogo} style={{ background: c.logoImage ? '#f8fafc' : c.color }}>
+                {c.logoImage ? (
+                  <img src={c.logoImage} alt={c.name} style={{ width: '100%', height: '100%', objectFit: 'contain', padding: 4 }} />
+                ) : (
+                  <span style={{ color: c.textColor, fontSize: (c.logo?.length ?? 0) > 3 ? 9 : 11, fontWeight: 800 }}>{c.logo}</span>
+                )}
               </div>
               <span className={s.companyName}>{c.name}</span>
             </button>
@@ -155,7 +186,7 @@ export default function Home() {
 
       {/* Stats */}
       <section className={s.statsGrid}>
-        {stats.map((st, i) => {
+        {STATS.map((st, i) => {
           const Icon = statIcons[st.icon] || FT;
           return (
             <div key={i} className={s.statCard}>

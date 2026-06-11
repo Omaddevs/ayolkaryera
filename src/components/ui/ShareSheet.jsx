@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Link2, Copy, Share2 } from 'lucide-react';
+import { lockScroll, unlockScroll } from '../../utils/scrollLock';
 import {
   tryNativeShare,
   copyToClipboard,
@@ -26,12 +27,11 @@ function WhatsAppIcon() {
 export default function ShareSheet({ open, onClose, payload, onToast }) {
   useEffect(() => {
     if (!open) return undefined;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    lockScroll();
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = prev;
+      unlockScroll();
       window.removeEventListener('keydown', onKey);
     };
   }, [open, onClose]);

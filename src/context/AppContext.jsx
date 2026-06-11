@@ -1,5 +1,6 @@
 import { createContext, useContext, useReducer, useEffect, useCallback } from 'react';
-import { jobs as allJobs, conversations as initialConvs, applications as seedApps } from '../data/mockData';
+import { conversations as initialConvs, applications as seedApps } from '../data/mockData';
+import { api } from '../hooks/useApi';
 
 export const AppContext = createContext(null);
 
@@ -57,6 +58,7 @@ const initialState = {
   toasts: [],
   sidebarOpen: false,
   _toastId: 100,
+  msgUnread: null,
 };
 
 // ─── Reducer ──────────────────────────────────────────────────────────────────
@@ -183,6 +185,9 @@ function reducer(state, action) {
     case 'CLEAR_NOTIFICATIONS':
       return { ...state, notifications: [] };
 
+    case 'SET_MSG_UNREAD':
+      return { ...state, msgUnread: action.count };
+
     /* ── Toasts ── */
     case 'ADD_TOAST': {
       const id = state._toastId + 1;
@@ -233,8 +238,28 @@ export function AppProvider({ children }) {
   }, [state.toasts]);
 
   /* Derived */
-  const savedJobs = allJobs.filter(j => state.savedJobIds.has(j.id));
-  const totalUnread = state.conversations.reduce((s, c) => s + c.unread, 0);
+  const refreshMsgUnread = useCallback((convs) => {
+    const list = convs ?? [];
+    const total = list.reduce((s, c) => s + (c.unread_count || 0), 0);
+    dispatch({ type: 'SET_MSG_UNREAD', count: total });
+  }, []);
+
+  useEffect(() => {
+    if (window.location.pathname.startsWith('/admin')) return;
+    if (!localStorage.getItem('access_token')) {
+      dispatch({ type: 'SET_MSG_UNREAD', count: null });
+      return;
+    }
+    api.get('/api/messages/conversations/')
+      .then(data => {
+        const list = Array.isArray(data) ? data : (data?.results ?? []);
+        refreshMsgUnread(list);
+      })
+      .catch(() => dispatch({ type: 'SET_MSG_UNREAD', count: 0 }));
+  }, [refreshMsgUnread]);
+
+  const mockUnread = state.conversations.reduce((s, c) => s + c.unread, 0);
+  const totalUnread = state.msgUnread !== null ? state.msgUnread : mockUnread;
   const unreadNotifs = state.notifications.filter(n => !n.read).length;
 
   /* Helper: show toast */
@@ -243,7 +268,7 @@ export function AppProvider({ children }) {
   }, []);
 
   return (
-    <AppContext.Provider value={{ state, dispatch, savedJobs, totalUnread, unreadNotifs, toast }}>
+    <AppContext.Provider value={{ state, dispatch, totalUnread, unreadNotifs, toast, refreshMsgUnread }}>
       {children}
     </AppContext.Provider>
   );

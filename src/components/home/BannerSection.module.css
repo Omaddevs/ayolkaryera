@@ -148,128 +148,6 @@
 
 .bannerCard:hover .bannerMore { gap: 5px; }
 
-/* Detail modal */
-.detail {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-bottom: 4px;
-}
-
-.detailHero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
-  padding: 22px 18px;
-  border-radius: var(--r-md);
-  border: 1px solid;
-}
-
-.detailIconWrap {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--r-lg);
-  border: 1.5px solid;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 4px;
-}
-
-.detailTag {
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  padding: 4px 12px;
-  border-radius: var(--r-full);
-  border: 1px solid;
-}
-
-.detailSub {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-2);
-}
-
-.detailDate {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.detailLead {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text);
-  line-height: 1.55;
-}
-
-.detailText {
-  font-size: 13.5px;
-  color: var(--text-2);
-  line-height: 1.75;
-}
-
-.detailFeatures {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-}
-
-.detailFeatures li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-2);
-  line-height: 1.4;
-}
-
-.featureCheck {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.detailCta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 14px 20px;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 700;
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow-primary);
-  transition: transform var(--t), filter var(--t);
-}
-
-.detailCta:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.06);
-}
-
-.detailCta:active {
-  transform: translateY(0);
-}
-
 /* Dark mode */
 :global([data-theme="dark"]) .bannerCard {
   background: linear-gradient(145deg, var(--banner-bg) 0%, var(--surface) 100%);
@@ -278,10 +156,6 @@
 :global([data-theme="dark"]) .bannerIconWrap,
 :global([data-theme="dark"]) .featuredLabel {
   background: rgba(255, 255, 255, 0.06);
-}
-
-:global([data-theme="dark"]) .detailFeatures {
-  background: rgba(255, 255, 255, 0.04);
 }
 
 @media (max-width: 1023px) {

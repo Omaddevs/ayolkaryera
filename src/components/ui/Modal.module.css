@@ -77,6 +77,14 @@
   -webkit-overflow-scrolling: touch;
 }
 
+.bodyFlush {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
 .bodyWithFooter {
   padding-bottom: 16px;
 }

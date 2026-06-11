@@ -200,6 +200,15 @@
 
 .resultsCount { font-size: 13px; color: var(--text-3); font-weight: 500; }
 
+.companyChip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; background: var(--primary-light, #fdf2f8);
+  border: 1.5px solid var(--primary); border-radius: 99px;
+  font-size: 12px; font-weight: 600; color: var(--primary);
+  cursor: pointer;
+}
+.companyChip:hover { background: var(--primary); color: #fff; }
+
 .list {
   flex: 1;
   overflow-y: auto;

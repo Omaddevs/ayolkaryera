@@ -1,11 +1,9 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
-  Crown, GraduationCap, Megaphone, FileText, ChevronRight, Calendar,
-  Check, Sparkles, ArrowRight,
+  Crown, GraduationCap, Megaphone, FileText, ChevronRight, Sparkles,
 } from 'lucide-react';
-import { banners } from '../../data/mockData';
-import Modal from '../ui/Modal';
+import { useApi, api } from '../../hooks/useApi';
+import BannerDetail from './BannerDetail';
 import s from './BannerSection.module.css';
 
 const bannerIcons = {
@@ -22,12 +20,21 @@ function BannerIcon({ icon, size = 22 }) {
 
 export default function BannerSection() {
   const [detail, setDetail] = useState(null);
-  const navigate = useNavigate();
+  const { data: resp } = useApi(() => api.get('/api/banners/?page_size=20'));
+  const banners = resp?.results ?? [];
 
-  const handleCta = (path) => {
-    setDetail(null);
-    navigate(path);
-  };
+  if (banners.length === 0) return null;
+
+  if (detail) {
+    return (
+      <BannerDetail
+        banner={detail}
+        banners={banners}
+        onClose={() => setDetail(null)}
+        onSelect={setDetail}
+      />
+    );
+  }
 
   return (
     <section className={s.section}>
@@ -43,7 +50,7 @@ export default function BannerSection() {
           <button
             key={b.id}
             type="button"
-            className={`${s.bannerCard} ${b.featured ? s.bannerFeatured : ''}`}
+            className={`${s.bannerCard} ${b.is_featured ? s.bannerFeatured : ''}`}
             onClick={() => setDetail(b)}
             style={{
               '--banner-color': b.color,
@@ -51,7 +58,7 @@ export default function BannerSection() {
               '--banner-border': `${b.color}30`,
             }}
           >
-            {b.featured && <span className={s.featuredLabel}><Sparkles size={10} /> Tavsiya</span>}
+            {b.is_featured && <span className={s.featuredLabel}><Sparkles size={10} /> Tavsiya</span>}
             <div className={s.bannerIconWrap}>
               <BannerIcon icon={b.icon} size={24} />
             </div>
@@ -64,70 +71,6 @@ export default function BannerSection() {
           </button>
         ))}
       </div>
-
-      <Modal
-        open={!!detail}
-        onClose={() => setDetail(null)}
-        title={detail?.title}
-        width={520}
-        footer={
-          detail?.cta ? (
-            <button
-              type="button"
-              className={s.detailCta}
-              style={{ background: `linear-gradient(135deg, ${detail.color}, ${detail.color}cc)` }}
-              onClick={() => handleCta(detail.cta.path)}
-            >
-              {detail.cta.label}
-              <ArrowRight size={16} />
-            </button>
-          ) : null
-        }
-      >
-        {detail && (
-          <div className={s.detail}>
-            <div
-              className={s.detailHero}
-              style={{
-                background: `linear-gradient(135deg, ${detail.color}20 0%, ${detail.color}08 100%)`,
-                borderColor: `${detail.color}35`,
-              }}
-            >
-              <div
-                className={s.detailIconWrap}
-                style={{ background: `${detail.color}22`, color: detail.color, borderColor: `${detail.color}40` }}
-              >
-                <BannerIcon icon={detail.icon} size={28} />
-              </div>
-              <span className={s.detailTag} style={{ color: detail.color, borderColor: `${detail.color}45` }}>
-                {detail.tag}
-              </span>
-              <p className={s.detailSub}>{detail.subtitle}</p>
-              {detail.validUntil && (
-                <span className={s.detailDate}>
-                  <Calendar size={13} /> Amal qiladi: {detail.validUntil}
-                </span>
-              )}
-            </div>
-
-            <p className={s.detailLead}>{detail.desc}</p>
-            <p className={s.detailText}>{detail.detail}</p>
-
-            {detail.features?.length > 0 && (
-              <ul className={s.detailFeatures}>
-                {detail.features.map(f => (
-                  <li key={f}>
-                    <span className={s.featureCheck} style={{ color: detail.color, background: `${detail.color}18` }}>
-                      <Check size={12} strokeWidth={3} />
-                    </span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-      </Modal>
     </section>
   );
 }

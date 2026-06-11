@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
   Home, Search, FileText, Star, CheckSquare,
   MessageCircle, Building2, BookOpen, Settings,
-  Moon, Sun, Sparkles
+  Moon, Sun
 } from 'lucide-react';
 import { navItems } from '../data/mockData';
 import styles from './Sidebar.module.css';
@@ -51,20 +51,6 @@ export default function Sidebar({ activeNav, setActiveNav, darkMode, setDarkMode
           );
         })}
       </nav>
-
-      <div className={styles.aiCard}>
-        <div className={styles.aiTop}>
-          <Sparkles size={14} color="#E91E8C" />
-          <span className={styles.aiLabel}>AI yordamida</span>
-        </div>
-        <div className={styles.aiTitle}>CV yarating</div>
-        <p className={styles.aiDesc}>1 daqiqada professional CV tayyorla va ishga e'tiboringizni oshiring.</p>
-        <button className={styles.aiBtn}>CV yaratish</button>
-        <div className={styles.aiDeco}>
-          <span>📄</span>
-          <span className={styles.aiStar}>✨</span>
-        </div>
-      </div>
 
       <div className={styles.darkToggle}>
         <Sun size={16} color="#6b7280" />
